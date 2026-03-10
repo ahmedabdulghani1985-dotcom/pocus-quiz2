@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>Emergency Medicine POCUS Quiz</title>
+
+<style>
+
+body{
+font-family:Arial;
+max-width:900px;
+margin:auto;
+background:#f4f6f8;
+padding:20px;
+}
+
+h1{text-align:center}
+
+.question{
+background:white;
+padding:15px;
+margin:15px 0;
+border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,0.15);
+}
+
+button{
+display:block;
+width:100%;
+margin:6px 0;
+padding:8px;
+border-radius:6px;
+border:1px solid #ccc;
+cursor:pointer;
+}
+
+button:hover{
+background:#e8e8e8
+}
+
+img{
+max-width:100%;
+border-radius:6px;
+margin:10px 0;
+}
+
+.result{
+margin-top:8px;
+font-weight:bold;
+}
+
+.correct{color:green}
+.incorrect{color:red}
+
+#leaderboard{
+background:white;
+padding:15px;
+margin-top:30px;
+border-radius:8px;
+}
+
+</style>
+
+<script>
+
+let score=0
+let answered={}
+
+function answer(q,correct,explanation){
+
+if(answered[q]) return
+answered[q]=true
+
+let result=document.getElementById("result"+q)
+
+if(correct){
+score++
+result.innerHTML="<span class='correct'>✔ Correct</span><br>"+explanation
+}
+else{
+result.innerHTML="<span class='incorrect'>✘ Incorrect</span><br>"+explanation
+}
+
+document.getElementById("score").innerText=score
+
+}
+
+function submitScore(){
+
+let name=document.getElementById("name").value
+
+if(!name) return
+
+let scores=JSON.parse(localStorage.getItem("pocusScores")) || []
+
+scores.push({name:name,score:score})
+
+scores.sort((a,b)=>b.score-a.score)
+
+scores=scores.slice(0,10)
+
+localStorage.setItem("pocusScores",JSON.stringify(scores))
+
+displayLeaderboard()
+
+}
+
+function displayLeaderboard(){
+
+let scores=JSON.parse(localStorage.getItem("pocusScores")) || []
+
+let html="<h3>Leaderboard</h3>"
+
+scores.forEach(s=>{
+html+=s.name+" : "+s.score+"<br>"
+})
+
+document.getElementById("leaderboard").innerHTML=html
+
+}
+
+window.onload=displayLeaderboard
+
+</script>
+
+</head>
+
+<body>
+
+<h1>Emergency Medicine POCUS Quiz</h1>
+
+<h2>Score: <span id="score">0</span></h2>
+
+
+<div class="question">
+
+<b>1. What condition does this lung ultrasound image suggest?</b>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/3/3b/Lung_ultrasound_B_lines.jpg">
+
+<button onclick="answer(1,true,'Multiple vertical B-lines indicate interstitial syndrome such as pulmonary oedema.')">Pulmonary oedema</button>
+
+<button onclick="answer(1,false,'Pneumothorax eliminates B-lines.')">Pneumothorax</button>
+
+<button onclick="answer(1,false,'Pleural effusion appears as an anechoic fluid collection.')">Pleural effusion</button>
+
+<button onclick="answer(1,false,'Consolidation appears tissue-like.')">Consolidation</button>
+
+<div id="result1" class="result"></div>
+
+</div>
+
+
+<div class="question">
+
+<b>2. What FAST view is shown here?</b>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Morrison_pouch_ultrasound.jpg">
+
+<button onclick="answer(2,true,'This is the hepatorenal recess between liver and kidney.')">Morison's pouch</button>
+
+<button onclick="answer(2,false,'Splenorenal recess involves spleen.')">Splenorenal recess</button>
+
+<button onclick="answer(2,false,'Subxiphoid view visualizes the heart.')">Subxiphoid cardiac</button>
+
+<button onclick="answer(2,false,'Pelvic FAST view shows bladder.')">Pelvic view</button>
+
+<div id="result2" class="result"></div>
+
+</div>
+
+
+<div class="question">
+
+<b>3. What does a non-compressible femoral vein indicate?</b>
+
+<button onclick="answer(3,true,'Failure of vein compression is diagnostic of DVT.')">Deep vein thrombosis</button>
+
+<button onclick="answer(3,false,'Cellulitis affects soft tissues.')">Cellulitis</button>
+
+<button onclick="answer(3,false,'Arterial occlusion affects arteries.')">Arterial occlusion</button>
+
+<button onclick="answer(3,false,'Lymphadenopathy affects nodes.')">Lymph node enlargement</button>
+
+<div id="result3" class="result"></div>
+
+</div>
+
+
+<div class="question">
+
+<b>4. Which ultrasound sign confirms pneumothorax?</b>
+
+<button onclick="answer(4,true,'The lung point represents the transition between sliding and absent lung.')">Lung point</button>
+
+<button onclick="answer(4,false,'B-lines exclude pneumothorax.')">B-lines</button>
+
+<button onclick="answer(4,false,'Pleural sliding suggests normal lung.')">Pleural sliding</button>
+
+<button onclick="answer(4,false,'Curtain sign occurs at lung base.')">Curtain sign</button>
+
+<div id="result4" class="result"></div>
+
+</div>
+
+
+<div class="question">
+
+<b>5. What aortic diameter defines an abdominal aortic aneurysm?</b>
+
+<button onclick="answer(5,true,'AAA is defined as ≥3 cm.')">≥3 cm</button>
+
+<button onclick="answer(5,false,'This is normal.')">2 cm</button>
+
+<button onclick="answer(5,false,'Too large threshold.')">4 cm</button>
+
+<button onclick="answer(5,false,'Incorrect.')">5 cm</button>
+
+<div id="result5" class="result"></div>
+
+</div>
+
+
+<h2>Submit Score</h2>
+
+<input id="name" placeholder="Your name">
+<button onclick="submitScore()">Submit Score</button>
+
+
+<div id="leaderboard"></div>
+
+</body>
+</html>
